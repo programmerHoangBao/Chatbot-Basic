@@ -17,7 +17,7 @@ def load_env():
         logging.error(f"{ENV_PATH} not found!")
 
 @dataclass
-class Config:
+class ConfigChatbot:
     load_env()
     llm_api_key: str = os.getenv("LLM_API_KEY")
     llm_model: str = os.getenv("LLM_MODEL")
