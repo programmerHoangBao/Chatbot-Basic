@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#253c33">
+  <title>Folio · Chatbot Basic</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/chat-assets/chat.css">
+  <script defer src="/chat-assets/vendor/showdown-2.1.0.min.js"></script>
+  <script defer src="/chat-assets/vendor/dompurify-3.5.1.min.js"></script>
+  <script defer src="/chat-assets/chat.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v13"/></symbol>
+    <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 16c0-2-3-3-3-7a6 6 0 0 1 12 0c0 4-3 5-3 7Zm1 4h4m-2-4v-5m-2-1 2 2 2-2"/></symbol>
+    <symbol id="pen" viewBox="0 0 24 24"><path d="m4 16-1 5 5-1L20 8l-4-4Zm10-10 4 4"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+    <symbol id="send" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="chat" viewBox="0 0 24 24"><path d="M20 14a3 3 0 0 1-3 3H9l-5 4V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z"/></symbol>
+    <symbol id="panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="window" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></symbol>
+  </svg>
+
+  <a href="#prompt" class="skip">Skip to message</a>
+  <div class="workspace">
+    <aside id="sidebar" aria-label="Chat navigation">
+      <div class="wordmark"><span class="brand-mark" aria-hidden="true"></span>Folio
+        <button type="button" class="close-menu" aria-label="Close chat navigation"><svg class="icon"><use href="#panel"/></svg></button>
+      </div>
+      <button id="new-chat" type="button"><svg class="icon"><use href="#plus"/></svg>New chat</button>
+      <h2 class="history-heading">Recent chats</h2>
+      <nav id="history" aria-label="Recent chats"></nav>
+      <div class="sidebar-footer">
+        <svg class="icon"><use href="#window"/></svg>
+        <div><strong>Session history</strong><small>Saved in this tab</small></div>
+      </div>
+    </aside>
+    <button type="button" class="backdrop" aria-label="Close chat navigation" hidden></button>
+
+    <main>
+      <header class="topbar">
+        <button type="button" class="menu-button" aria-label="Open chat navigation" aria-controls="sidebar" aria-expanded="false"><svg class="icon"><use href="#panel"/></svg></button>
+        <svg class="icon breadcrumb-icon" aria-hidden="true"><use href="#chat"/></svg>
+        <span>Chat</span><span class="slash" aria-hidden="true">/</span><strong id="chat-title">New conversation</strong>
+      </header>
+
+      <div class="content" id="content">
+        <section class="welcome" id="welcome" aria-labelledby="greeting">
+          <div class="intro">
+            <div class="notebook" aria-hidden="true"><div class="notebook-cover"><span>✳</span></div></div>
+            <h1 id="greeting">What’s on your <em>mind?</em></h1>
+            <p>Ask a question, explore an idea, or start with a prompt below.</p>
+          </div>
+          <div class="starters">
+            <button class="starter explain" type="button">
+              <span class="starter-icons"><span class="tile"><svg class="icon"><use href="#book"/></svg></span><svg class="icon diagonal"><use href="#arrow"/></svg></span>
+              <strong>Explain a concept</strong><span class="sample">How does machine learning work?</span>
+            </button>
+            <button class="starter brainstorm" type="button">
+              <span class="starter-icons"><span class="tile"><svg class="icon"><use href="#bulb"/></svg></span><svg class="icon diagonal"><use href="#arrow"/></svg></span>
+              <strong>Brainstorm ideas</strong><span class="sample">Suggest three weekend projects.</span>
+            </button>
+            <button class="starter write" type="button">
+              <span class="starter-icons"><span class="tile"><svg class="icon"><use href="#pen"/></svg></span><svg class="icon diagonal"><use href="#arrow"/></svg></span>
+              <strong>Help me write</strong><span class="sample">Draft a friendly thank-you note.</span>
+            </button>
+          </div>
+        </section>
+        <section id="messages" role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions" hidden></section>
+      </div>
+
+      <div class="composer-area">
+        <form id="composer">
+          <label for="prompt" class="sr-only">Your message</label>
+          <textarea id="prompt" rows="1" placeholder="Message Folio…"></textarea>
+          <button type="submit" id="send-button" aria-label="Send message" title="Send message" disabled><svg class="icon"><use href="#send"/></svg></button>
+        </form>
+        <p class="key-hint"><kbd>Enter</kbd> to send <span aria-hidden="true">·</span> <kbd>Shift + Enter</kbd> for a new line</p>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

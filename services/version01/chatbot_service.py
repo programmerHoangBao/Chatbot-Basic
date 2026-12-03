@@ -1,6 +1,6 @@
 from google import genai
 import time
-from .response import Response
+from schemas.chatbot.version01.chatbot_response import ChatbotResponse
 
 class Chatbot:
     def __init__(
@@ -20,7 +20,9 @@ class Chatbot:
         previous_interaction_id: str | None = None,
         max_output_tokens: int = 1024,
         temperature: float = 0.3
-    )->Response:
+    )->ChatbotResponse:
+        if input_text is None or input_text.strip() == "":
+            raise ValueError("input_text is required")
         start = time.perf_counter()
         interaction = self.client.interactions.create(
             model=self.llm_model,
@@ -37,7 +39,7 @@ class Chatbot:
 
         usage = interaction.usage
 
-        return Response(
+        return ChatbotResponse(
             input_text=input_text,
             output_text=interaction.output_text,
             input_tokens=usage.total_input_tokens,

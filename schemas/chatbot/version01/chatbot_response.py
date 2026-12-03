@@ -1,19 +1,13 @@
-class Response:
-    def __init__(
-        self,
-        input_text: str,
-        output_text: str,
-        input_tokens: int,
-        output_tokens: int,
-        runtime: float,
-        interaction_id: str = None
-    ):
-        self.input_text = input_text
-        self.output_text = output_text
-        self.input_tokens = input_tokens
-        self.output_tokens = output_tokens
-        self.runtime = runtime
-        self.interaction_id = interaction_id
+from typing import Optional
+from pydantic import BaseModel
+
+class ChatbotResponse(BaseModel):
+    input_text: str
+    output_text: str
+    input_tokens: int
+    output_tokens: int
+    runtime: float
+    interaction_id: Optional[str] = None
         
     @property
     def total_tokens(self) -> int:
@@ -30,4 +24,3 @@ class Response:
             f"  interaction_id={self.interaction_id}\n"
             f"  runtime={self.runtime}"
         )
-    
