@@ -6,12 +6,14 @@ const promptField = $("#prompt");
 const messages = $("#messages");
 const requests = new Set();
 const mobile = matchMedia("(max-width: 800px)");
-const replyMarkdown = window.showdown && new showdown.Converter({
-  noHeaderId: true,
-  requireSpaceBeforeHeadingText: true,
-  strikethrough: true,
-  tables: true,
-});
+const replyMarkdown =
+  window.showdown &&
+  new showdown.Converter({
+    noHeaderId: true,
+    requireSpaceBeforeHeadingText: true,
+    strikethrough: true,
+    tables: true,
+  });
 
 function loadSession() {
   try {
@@ -68,7 +70,8 @@ function renderHistory() {
     button.type = "button";
     button.className = "history-link";
     button.title = chat.title;
-    if (chat.id === session.activeId) button.setAttribute("aria-current", "page");
+    if (chat.id === session.activeId)
+      button.setAttribute("aria-current", "page");
     const label = document.createElement("span");
     label.textContent = chat.title;
     button.append($(".breadcrumb-icon").cloneNode(true), label);
@@ -85,18 +88,50 @@ function addMessage(role, text, waiting = false) {
   speaker.textContent = role === "user" ? "You" : "Folio";
   const body = document.createElement("div");
   body.className = "body";
-  if (role === "assistant" && !waiting && replyMarkdown && window.DOMPurify?.isSupported) {
+  if (
+    role === "assistant" &&
+    !waiting &&
+    replyMarkdown &&
+    window.DOMPurify?.isSupported
+  ) {
     body.classList.add("markdown");
     const html = replyMarkdown.makeHtml(text);
-    body.append(DOMPurify.sanitize(html, {
-      ALLOWED_TAGS: ["p", "br", "hr", "h1", "h2", "h3", "h4", "h5", "h6", "strong", "em",
-        "del", "ul", "ol", "li", "blockquote", "pre", "code", "a", "img", "table", "thead",
-        "tbody", "tr", "th", "td"],
-      ALLOWED_ATTR: ["href", "title", "src", "alt", "start"],
-      ALLOW_DATA_ATTR: false,
-      ALLOW_ARIA_ATTR: false,
-      RETURN_DOM_FRAGMENT: true,
-    }));
+    body.append(
+      DOMPurify.sanitize(html, {
+        ALLOWED_TAGS: [
+          "p",
+          "br",
+          "hr",
+          "h1",
+          "h2",
+          "h3",
+          "h4",
+          "h5",
+          "h6",
+          "strong",
+          "em",
+          "del",
+          "ul",
+          "ol",
+          "li",
+          "blockquote",
+          "pre",
+          "code",
+          "a",
+          "img",
+          "table",
+          "thead",
+          "tbody",
+          "tr",
+          "th",
+          "td",
+        ],
+        ALLOWED_ATTR: ["href", "title", "src", "alt", "start"],
+        ALLOW_DATA_ATTR: false,
+        ALLOW_ARIA_ATTR: false,
+        RETURN_DOM_FRAGMENT: true,
+      }),
+    );
   } else {
     body.textContent = text;
   }
@@ -107,7 +142,8 @@ function addMessage(role, text, waiting = false) {
 function updateComposer() {
   promptField.style.height = "auto";
   promptField.style.height = promptField.scrollHeight + "px";
-  $("#send-button").disabled = promptField.readOnly || !promptField.value.trim();
+  $("#send-button").disabled =
+    promptField.readOnly || !promptField.value.trim();
 }
 
 function render() {
@@ -141,30 +177,67 @@ function render() {
   $("#content").scrollTop = chat ? $("#content").scrollHeight : 0;
 }
 
-async function requestAnswer(question, previousId) {
+// async function requestAnswer(question, previousId) {
+//   let response;
+//   try {
+//     response = await fetch("/v1/chatbot/generate_answer", {
+//       method: "POST",
+//       headers: { "Content-Type": "application/json" },
+//       body: JSON.stringify({ input_text: question, previous_interaction_id: previousId }),
+//       signal: AbortSignal.timeout(120000),
+//     });
+//   } catch (error) {
+//     throw new Error(error.name === "TimeoutError"
+//       ? "The reply took too long. Send your message again to retry."
+//       : "Couldn’t reach the chat server. Check your connection and send again.");
+//   }
+//   if (!response.ok) {
+//     throw new Error(response.status === 429
+//       ? "Too many requests. Wait a moment, then send again."
+//       : "The server couldn’t generate a reply. Your message is ready to send again.");
+//   }
+//   const answer = await response.json().catch(() => null);
+//   if (typeof answer?.output_text !== "string" || !answer.output_text.trim()) {
+//     throw new Error("The server returned an empty or unreadable reply. Please send again.");
+//   }
+//   return answer;
+// }
+
+async function requestAnswer(question, oldPrompt = null, oldAnswer = null) {
   let response;
   try {
-    response = await fetch("/v1/chatbot/generate_answer", {
+    response = await fetch("/v2/chatbot/generate_answer", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ input_text: question, previous_interaction_id: previousId }),
+      body: JSON.stringify({
+        question: question,
+        old_prompt: oldPrompt,
+        old_answer: oldAnswer,
+      }),
       signal: AbortSignal.timeout(120000),
     });
   } catch (error) {
-    throw new Error(error.name === "TimeoutError"
-      ? "The reply took too long. Send your message again to retry."
-      : "Couldn’t reach the chat server. Check your connection and send again.");
+    throw new Error(
+      error.name === "TimeoutError"
+        ? "The reply took too long. Send your message again to retry."
+        : "Couldn’t reach the chat server. Check your connection and send again.",
+    );
   }
   if (!response.ok) {
-    throw new Error(response.status === 429
-      ? "Too many requests. Wait a moment, then send again."
-      : "The server couldn’t generate a reply. Your message is ready to send again.");
+    throw new Error(
+      response.status === 429
+        ? "Too many requests. Wait a moment, then send again."
+        : "The server couldn’t generate a reply. Your message is ready to send again.",
+    );
   }
-  const answer = await response.json().catch(() => null);
-  if (typeof answer?.output_text !== "string" || !answer.output_text.trim()) {
-    throw new Error("The server returned an empty or unreadable reply. Please send again.");
+  const payload = await response.json().catch(() => null);
+  const reply = payload?.generate_answer_response;
+  if (typeof reply?.answer !== "string" || !reply.answer.trim()) {
+    throw new Error(
+      "The server returned an empty or unreadable reply. Please send again.",
+    );
   }
-  return answer;
+  return reply;
 }
 
 async function sendMessage(text) {
@@ -173,21 +246,27 @@ async function sendMessage(text) {
   if (!question || requests.has(chat?.id)) return;
   if (!chat) {
     const id = (session.chats[0]?.id ?? 0) + 1;
-    chat = { id, turns: [], previousId: null };
+    chat = { id, turns: [], old_prompt: null, old_answer: null };
     session.chats.unshift(chat);
     session.activeId = id;
     session.draft = "";
   }
-  if (!chat.turns.length) chat.title = question.replace(/\s+/g, " ").slice(0, 75);
+  if (!chat.turns.length)
+    chat.title = question.replace(/\s+/g, " ").slice(0, 75);
   chat.draft = question;
   chat.error = "";
   requests.add(chat.id);
   saveSession();
   render();
   try {
-    const answer = await requestAnswer(question, chat.previousId);
-    chat.turns.push({ question, answer: answer.output_text });
-    chat.previousId = answer.interaction_id ?? null;
+    const reply = await requestAnswer(
+      question,
+      chat.old_prompt ?? null,
+      chat.old_answer ?? null,
+    );
+    chat.turns.push({ question, answer: reply.answer });
+    chat.old_prompt = reply.prompt;
+    chat.old_answer = reply.answer;
     chat.draft = "";
   } catch (error) {
     chat.error = error.message;
@@ -208,7 +287,12 @@ promptField.addEventListener("input", () => {
 });
 window.addEventListener("pagehide", saveSession);
 promptField.addEventListener("keydown", (event) => {
-  if (event.key === "Enter" && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
+  if (
+    event.key === "Enter" &&
+    !event.shiftKey &&
+    !event.isComposing &&
+    event.keyCode !== 229
+  ) {
     event.preventDefault();
     $("#composer").requestSubmit();
   }

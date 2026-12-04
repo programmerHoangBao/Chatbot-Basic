@@ -17,9 +17,17 @@ def load_env():
         logging.error(f"{ENV_PATH} not found!")
 
 @dataclass
-class ConfigChatbot:
+class ConfigGeneration:
     load_env()
     llm_api_key: str = os.getenv("LLM_API_KEY")
     llm_model: str = os.getenv("LLM_MODEL")
-    max_output_token: int = 1024
+    max_output_token: int = 2048
     temperature: float = 0.3
+    
+@dataclass
+class ConfigRewrite:
+    load_env()
+    llm_rewrite_api_key: str = os.getenv("LLM_REWRITE_API_KEY")
+    llm_rewrite_model: str = os.getenv("LLM_REWRITE_MODEL")
+    max_output_token: int = 1024
+    temperature: float = 0.7
