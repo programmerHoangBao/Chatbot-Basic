@@ -2,14 +2,14 @@ from fastapi import APIRouter
 from schemas.chatbot.version01.chatbot_request import ChatbotRequest
 from schemas.chatbot.version01.chatbot_response import ChatbotResponse
 from services.version01.chatbot_service import Chatbot
-from configs.config import ConfigChatbot
+from configs.config import ConfigGeneration
 
 router = APIRouter(
     prefix="/chatbot",
     tags=["Chatbot"]
 )
 
-config = ConfigChatbot()
+config = ConfigGeneration()
 
 @router.post("/generate_answer")
 def generate_answer(request: ChatbotRequest) -> ChatbotResponse:
